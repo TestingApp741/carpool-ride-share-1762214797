@@ -1,0 +1,46 @@
+<header>
+  <h1>Carpool Mobile App Smoke Test</h1>
+  <p>Basic frontend smoke test interface to verify UI rendering and backend connectivity.</p>
+</header>
+<main>
+  <section>
+    <h2>Health Check</h2>
+    <button id="btn-health-check">Check Backend Health</button>
+    <pre id="health-check-result" aria-live="polite"></pre>
+  </section>
+  <section>
+    <h2>Sample API Test</h2>
+    <button id="btn-api-test">Fetch Sample Data</button>
+    <pre id="api-test-result" aria-live="polite"></pre>
+  </section>
+</main>
+<script>
+  async function checkHealth() {
+    const resultEl = document.getElementById('health-check-result');
+    resultEl.textContent = 'Checking...';
+    try {
+      const response = await fetch('/health');
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      const data = await response.json();
+      resultEl.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      resultEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  async function fetchSampleData() {
+    const resultEl = document.getElementById('api-test-result');
+    resultEl.textContent = 'Fetching...';
+    try {
+      const response = await fetch('/api/sample');
+      if (!response.ok) throw new Error(`Status ${response.status}`);
+      const data = await response.json();
+      resultEl.textContent = JSON.stringify(data, null, 2);
+    } catch (err) {
+      resultEl.textContent = `Error: ${err.message}`;
+    }
+  }
+
+  document.getElementById('btn-health-check').addEventListener('click', checkHealth);
+  document.getElementById('btn-api-test').addEventListener('click', fetchSampleData);
+</script>

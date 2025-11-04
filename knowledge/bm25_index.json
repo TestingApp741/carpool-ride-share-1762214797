@@ -1,0 +1,18 @@
+{
+  "documents": [
+    {
+      "doc_id": "doc::c364b5da1c495453a7058829cc12de472777c092",
+      "path": "data/github:240035765/ca051270/app.py",
+      "language": "py",
+      "text": "from flask import Flask, jsonify, send_from_directory, request\nfrom pathlib import Path\nimport argparse\nimport os\nimport socket\nimport random\n\napp = Flask(__name__)\n\n\n@app.route(\"/\")\ndef serve_smoke_test():\n    base_dir = Path(__file__).resolve().parent\n    return send_from_directory(base_dir, \"test_index.html\")\n\n\n@app.route(\"/api/health\")\ndef health_check():\n    return jsonify({\"status\": \"ok\"})\n\n\ndef find_free_port() -> int:\n    # Try to find a free port by binding to port 0\n    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:\n        s.bind((\"\", 0))\n        return s.getsockname()[1]\n\n\ndef parse_args():\n    parser = argparse.ArgumentParser(description=\"Run the carpool Flask preview server.\")\n    parser.add_argument(\n        \"--host\",\n        type=str,\n        default=\"127.0.0.1\",\n        help=\"Host to listen on (default: 127.0.0.1)\",\n    )\n    parser.add_argument(\n        \"--port\",\n        type=int,\n        default=None,\n        help=\"Port to listen on (default: env PREVIEW_SERVER_PORT or PORT or random free port)\",\n    )\n    return parser.parse_args()\n\n\nif __name__ == \"__main__\":\n    args = parse_args()\n\n    # Determine port precedence: CLI arg > PREVIEW_SERVER_PORT > PORT > random free port\n    port = (\n        args.port\n        or int(os.environ.get(\"PREVIEW_SERVER_PORT\", 0))\n        or int(os.environ.get(\"PORT\", 0))\n        or find_free_port()\n    )\n\n    app.run(host=args.host, port=port, debug=True)",
+      "updated_at": "2025-11-04T00:06:19.205286+00:00"
+    },
+    {
+      "doc_id": "doc::19e56469a9f6d84b58d54800c03e72bcfdbe8853",
+      "path": "data/github:240035765/ca051270/test_index.html",
+      "language": "html",
+      "text": "<header>\n  <h1>Carpool Mobile App Smoke Test</h1>\n  <p>Basic frontend smoke test interface to verify UI rendering and backend connectivity.</p>\n</header>\n<main>\n  <section>\n    <h2>Health Check</h2>\n    <button id=\"btn-health-check\">Check Backend Health</button>\n    <pre id=\"health-check-result\" aria-live=\"polite\"></pre>\n  </section>\n  <section>\n    <h2>Sample API Test</h2>\n    <button id=\"btn-api-test\">Fetch Sample Data</button>\n    <pre id=\"api-test-result\" aria-live=\"polite\"></pre>\n  </section>\n</main>\n<script>\n  async function checkHealth() {\n    const resultEl = document.getElementById('health-check-result');\n    resultEl.textContent = 'Checking...';\n    try {\n      const response = await fetch('/health');\n      if (!response.ok) throw new Error(`Status ${response.status}`);\n      const data = await response.json();\n      resultEl.textContent = JSON.stringify(data, null, 2);\n    } catch (err) {\n      resultEl.textContent = `Error: ${err.message}`;\n    }\n  }\n\n  async function fetchSampleData() {\n    const resultEl = document.getElementById('api-test-result');\n    resultEl.textContent = 'Fetching...';\n    try {\n      const response = await fetch('/api/sample');\n      if (!response.ok) throw new Error(`Status ${response.status}`);\n      const data = await response.json();\n      resultEl.textContent = JSON.stringify(data, null, 2);\n    } catch (err) {\n      resultEl.textContent = `Error: ${err.message}`;\n    }\n  }\n\n  document.getElementById('btn-health-check').addEventListener('click', checkHealth);\n  document.getElementById('btn-api-test').addEventListener('click', fetchSampleData);\n</script>",
+      "updated_at": "2025-11-04T00:06:34.060302+00:00"
+    }
+  ]
+}
